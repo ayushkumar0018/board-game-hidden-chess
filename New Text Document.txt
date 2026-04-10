@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hidden Chess</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --font-display: 'Cabinet Grotesk', Inter, sans-serif;
+      --font-body: 'Satoshi', Inter, sans-serif;
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --radius-sm: .375rem; --radius-md: .6rem; --radius-lg: 1rem; --radius-xl: 1.25rem; --radius-full: 999px;
+      --color-bg: #f5f3ef;
+      --color-surface: #fbfaf7;
+      --color-surface-2: #f0ece6;
+      --color-border: #d5cdc1;
+      --color-divider: #dfd8cd;
+      --color-text: #231f1a;
+      --color-text-muted: #6f6a61;
+      --color-text-faint: #a59e93;
+      --color-primary: #145e66;
+      --color-primary-hover: #0e494f;
+      --color-accent: #b26a27;
+      --color-danger: #8f2f4e;
+      --color-success: #3e6e2f;
+      --light-square: #e6dccf;
+      --dark-square: #8d6f58;
+      --visible-ring: rgba(20,94,102,.28);
+      --fog: rgba(10, 12, 18, .86);
+      --fog-edge: rgba(255,255,255,.05);
+      --shadow-sm: 0 1px 2px rgba(25,20,14,.07);
+      --shadow-md: 0 10px 30px rgba(25,20,14,.12);
+      --shadow-lg: 0 24px 60px rgba(25,20,14,.18);
+    }
+    [data-theme="dark"] {
+      --color-bg: #13110f;
+      --color-surface: #1a1714;
+      --color-surface-2: #221d19;
+      --color-border: #3b342d;
+      --color-divider: #2d2823;
+      --color-text: #ece4db;
+      --color-text-muted: #a49b92;
+      --color-text-faint: #6b635c;
+      --color-primary: #63a6b0;
+      --color-primary-hover: #7ab5be;
+      --color-accent: #da9a57;
+      --color-danger: #d56b8f;
+      --color-success: #79a969;
+      --light-square: #cfc0ad;
+      --dark-square: #6c4f3e;
+      --visible-ring: rgba(99,166,176,.22);
+      --fog: rgba(5, 7, 12, .9);
+      --fog-edge: rgba(255,255,255,.03);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.22);
+      --shadow-md: 0 14px 34px rgba(0,0,0,.28);
+      --shadow-lg: 0 30px 70px rgba(0,0,0,.38);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at top, rgba(99,166,176,.14), transparent 28%),
+        linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%),
+        var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+    }
+    button, select { font: inherit; }
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-4);
+      display: grid;
+      gap: var(--space-4);
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      border: 1px solid var(--color-border);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent), var(--color-surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-accent) 70%, black 10%));
+      color: white;
+      box-shadow: var(--shadow-md);
+      flex: 0 0 auto;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      letter-spacing: -.03em;
+    }
+    .hero p {
+      margin: .35rem 0 0;
+      color: var(--color-text-muted);
+      max-width: 62ch;
+      font-size: var(--text-sm);
+    }
+    .hero-actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn {
+      min-height: 44px;
+      padding: .8rem 1rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-2);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary {
+      background: var(--color-primary);
+      color: white;
+      border-color: transparent;
+    }
+    .btn.primary:hover { background: var(--color-primary-hover); }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      gap: var(--space-4);
+    }
+    .panel {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .sidebar {
+      display: grid;
+      gap: 0;
+      align-self: start;
+    }
+    .section {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .section:last-child { border-bottom: 0; }
+    .eyebrow {
+      margin: 0 0 var(--space-2);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--color-text-faint);
+    }
+    .turn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .55rem .8rem;
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-weight: 700;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
+    .dot.white { color: #f3efe7; box-shadow: 0 0 0 1px rgba(0,0,0,.18) inset; background: currentColor; }
+    .dot.black { color: #271f1a; background: currentColor; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+    .stat {
+      padding: var(--space-3);
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+    .stat strong {
+      display: block;
+      font-size: var(--text-lg);
+      font-family: var(--font-display);
+    }
+    .stat span { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .legend, .captured {
+      display: grid;
+      gap: .65rem;
+    }
+    .legend-row, .captured-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+    .swatch {
+      width: 18px; height: 18px; border-radius: .4rem; border: 1px solid rgba(255,255,255,.08);
+      flex: 0 0 auto;
+    }
+    .swatch.light { background: var(--light-square); }
+    .swatch.dark { background: var(--dark-square); }
+    .swatch.fog { background: linear-gradient(145deg, var(--fog), rgba(255,255,255,.03)); }
+    .swatch.sight { background: var(--visible-ring); }
+    .captured-row strong { min-width: 72px; color: var(--color-text); }
+    .pieces-line {
+      font-size: 1.45rem;
+      letter-spacing: .15rem;
+      min-height: 1.7rem;
+    }
+    .board-wrap {
+      padding: var(--space-4);
+      display: grid;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .message {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      min-height: 1.5em;
+    }
+    .board-shell {
+      display: grid;
+      gap: var(--space-4);
+      grid-template-columns: minmax(0, 1fr) 220px;
+      align-items: start;
+    }
+    .board {
+      width: min(82vw, 720px);
+      aspect-ratio: 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      background: var(--color-surface-2);
+      position: relative;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .square {
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.3rem, 2.8vw, 2.3rem);
+      cursor: pointer;
+      transition: transform .12s ease, filter .18s ease, background .18s ease;
+      isolation: isolate;
+    }
+    .square.light { background: var(--light-square); }
+    .square.dark { background: var(--dark-square); }
+    .square::before {
+      content: attr(data-label);
+      position: absolute;
+      top: .28rem;
+      left: .35rem;
+      font-size: .7rem;
+      font-weight: 700;
+      color: rgba(255,255,255,.42);
+      opacity: .85;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+    .square.dark::before { color: rgba(255,255,255,.5); }
+    .square.light::before { color: rgba(0,0,0,.25); }
+    .square .piece {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 3px 12px rgba(0,0,0,.25);
+      filter: saturate(.95);
+    }
+    .square.hidden .piece.enemy-hidden { opacity: 0; }
+    .square.hidden::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 24%, var(--fog-edge), transparent 20%),
+        linear-gradient(180deg, rgba(255,255,255,.04), transparent 40%),
+        var(--fog);
+      z-index: 4;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+      backdrop-filter: blur(1.8px);
+    }
+    .square.visible::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,.03));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), inset 0 0 0 999px rgba(99,166,176,.03);
+      z-index: 1;
+    }
+    .square.selected {
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,.9), inset 0 0 0 7px rgba(20,94,102,.55);
+      z-index: 5;
+    }
+    .square.move::after,
+    .square.capture::after,
+    .square.reveal::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .square.move::after {
+      background: radial-gradient(circle, rgba(255,255,255,.85) 0 14%, rgba(20,94,102,.55) 15% 23%, transparent 24%);
+    }
+    .square.capture::after {
+      border: 4px solid rgba(213,107,143,.95);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.22);
+    }
+    .square.reveal::after {
+      box-shadow: inset 0 0 0 3px rgba(255,214,120,.9);
+    }
+    .square.last-from { box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), inset 0 0 0 999px rgba(255,255,255,.06); }
+    .square.last-to { box-shadow: inset 0 0 0 2px rgba(255,255,255,.45), inset 0 0 0 999px rgba(20,94,102,.22); }
+    .files {
+      display: grid;
+      gap: .4rem;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+    .mini-help {
+      display: grid;
+      gap: .75rem;
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+    .mini-help strong { color: var(--color-text); }
+    .footer-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6,8,12,.62);
+      backdrop-filter: blur(5px);
+      z-index: 40;
+      padding: var(--space-4);
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      width: min(680px, 100%);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-head, .modal-body, .modal-foot { padding: var(--space-5); }
+    .modal-head {
+      background: linear-gradient(135deg, rgba(99,166,176,.18), rgba(218,154,87,.12));
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      letter-spacing: -.03em;
+    }
+    .modal-head p, .modal-body p, .modal-body li { color: var(--color-text-muted); }
+    .modal-body ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .6rem; }
+    .modal-foot {
+      display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end;
+      border-top: 1px solid var(--color-divider);
+    }
+    .winner {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .5rem .75rem;
+      border-radius: var(--radius-full);
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      margin-top: var(--space-3);
+      font-weight: 700;
+    }
+    @media (max-width: 1080px) {
+      .layout, .board-shell { grid-template-columns: 1fr; }
+      .board { width: min(100%, 720px); }
+    }
+    @media (max-width: 720px) {
+      .hero { align-items: flex-start; flex-direction: column; }
+      .hero-actions { justify-content: flex-start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .board-wrap { padding: var(--space-3); }
+      .square::before { font-size: .62rem; top: .18rem; left: .22rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero panel">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Hidden Chess logo">
+            <path d="M8 19h8" />
+            <path d="M9 19c0-2 1-3 3-3s3 1 3 3" />
+            <path d="M8 9h8" />
+            <path d="M10 9V6l2-2 2 2v3" />
+            <path d="M7 13c1.2-1 2.7-1.5 5-1.5s3.8.5 5 1.5" />
+            <path d="M9 4h6" />
+          </svg>
+        </div>
+        <div>
+          <h1>Hidden Chess</h1>
+          <p>Move like regular chess, but enemy pieces outside your line of sight disappear into fog. Capture the king to win.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" id="themeBtn" aria-label="Toggle theme">Theme</button>
+        <button class="btn" id="helpBtn">How to play</button>
+        <button class="btn primary" id="resetBtn">New game</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar panel" aria-label="Game information">
+        <section class="section">
+          <p class="eyebrow">Turn</p>
+          <div class="turn">
+            <div class="turn-badge"><span class="dot white" id="turnDot"></span><span id="turnText">White to move</span></div>
+            <div class="footer-note" id="moveCount">Move 1</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <p class="eyebrow">Intel</p>
+          <div class="stats">
+            <div class="stat"><strong id="visibleCount">16</strong><span>Visible squares</span></div>
+            <div class="stat"><strong id="enemySeen">0</strong><span>Enemy spotted</span></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <p class="eyebrow">Captured</p>
+          <div class="captured">
+            <div class="captured-row"><strong>White</strong> <span class="pieces-line" id="capturedWhite"></span></div>
+            <div class="captured-row"><strong>Black</strong> <span class="pieces-line" id="capturedBlack"></span></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <p class="eyebrow">Legend</p>
+          <div class="legend">
+            <div class="legend-row"><span class="swatch light"></span><span>Light square</span></div>
+            <div class="legend-row"><span class="swatch dark"></span><span>Dark square</span></div>
+            <div class="legend-row"><span class="swatch sight"></span><span>Squares you can currently see</span></div>
+            <div class="legend-row"><span class="swatch fog"></span><span>Fog hides enemy information</span></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <p class="eyebrow">Rules</p>
+          <div class="mini-help">
+            <div><strong>1.</strong> Click your own visible piece.</div>
+            <div><strong>2.</strong> Highlights show legal moves.</div>
+            <div><strong>3.</strong> There is no check or checkmate, capture the king.</div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="panel board-wrap">
+        <div class="topbar">
+          <div class="message" id="message">White starts. Hidden enemy pieces appear only when your side can currently see their squares.</div>
+          <div class="footer-note">Fog-of-war chess inspired by dark chess rules.</div>
+        </div>
+
+        <div class="board-shell">
+          <div id="board" class="board" role="grid" aria-label="Hidden chess board"></div>
+          <div class="section panel" style="padding: 1rem;">
+            <p class="eyebrow">Files</p>
+            <div class="files">
+              <span>A to H left to right.</span>
+              <span>Ranks flip with the current player.</span>
+              <span>Last move is softly marked.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay show" id="introOverlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="introTitle">Play through the fog</h2>
+        <p>This prototype uses standard chess movement, but you only see your own pieces and the squares they can legally move to.</p>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li>Enemy pieces on hidden squares are concealed under fog.</li>
+          <li>Your turn always shows from your own perspective, so the board rotates each move.</li>
+          <li>The game ends when a king is captured, not by checkmate.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="closeIntro">Got it</button>
+        <button class="btn primary" id="startFresh">Start new match</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="endTitle">Match over</h2>
+        <div class="winner" id="winnerBadge"></div>
+      </div>
+      <div class="modal-body">
+        <p id="endText"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="playAgainBtn">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PIECES = {
+      white: { king: '♔', queen: '♕', rook: '♖', bishop: '♗', knight: '♘', pawn: '♙' },
+      black: { king: '♚', queen: '♛', rook: '♜', bishop: '♝', knight: '♞', pawn: '♟' }
+    };
+
+    const boardEl = document.getElementById('board');
+    const messageEl = document.getElementById('message');
+    const turnTextEl = document.getElementById('turnText');
+    const turnDotEl = document.getElementById('turnDot');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const enemySeenEl = document.getElementById('enemySeen');
+    const moveCountEl = document.getElementById('moveCount');
+    const capturedWhiteEl = document.getElementById('capturedWhite');
+    const capturedBlackEl = document.getElementById('capturedBlack');
+    const themeBtn = document.getElementById('themeBtn');
+
+    const introOverlay = document.getElementById('introOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+    const winnerBadge = document.getElementById('winnerBadge');
+    const endText = document.getElementById('endText');
+
+    const files = ['a','b','c','d','e','f','g','h'];
+    const state = {
+      board: [],
+      turn: 'white',
+      selected: null,
+      legalMoves: [],
+      visible: new Set(),
+      moveNumber: 1,
+      captured: { white: [], black: [] },
+      lastMove: null,
+      winner: null,
+      message: ''
+    };
+
+    function makePiece(type, color) { return { type, color, moved: false }; }
+
+    function initialBoard() {
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const order = ['rook','knight','bishop','queen','king','bishop','knight','rook'];
+      for (let x = 0; x < 8; x++) {
+        b[0][x] = makePiece(order[x], 'black');
+        b[1][x] = makePiece('pawn', 'black');
+        b[6][x] = makePiece('pawn', 'white');
+        b[7][x] = makePiece(order[x], 'white');
+      }
+      return b;
+    }
+
+    function inBounds(x, y) { return x >= 0 && x < 8 && y >= 0 && y < 8; }
+    function posKey(x, y) { return `${x},${y}`; }
+    function parseKey(key) { return key.split(',').map(Number); }
+    function enemy(color) { return color === 'white' ? 'black' : 'white'; }
+
+    function legalMovesFor(board, x, y, piece) {
+      const moves = [];
+      if (!piece) return moves;
+
+      const pushRay = (dx, dy) => {
+        let cx = x + dx;
+        let cy = y + dy;
+        while (inBounds(cx, cy)) {
+          const target = board[cy][cx];
+          if (!target) {
+            moves.push({ x: cx, y: cy, capture: false });
+          } else {
+            if (target.color !== piece.color) moves.push({ x: cx, y: cy, capture: true });
+            break;
+          }
+          cx += dx;
+          cy += dy;
+        }
+      };
+
+      if (piece.type === 'pawn') {
+        const dir = piece.color === 'white' ? -1 : 1;
+        const startRow = piece.color === 'white' ? 6 : 1;
+        const oneY = y + dir;
+        if (inBounds(x, oneY) && !board[oneY][x]) {
+          moves.push({ x, y: oneY, capture: false });
+          const twoY = y + dir * 2;
+          if (y === startRow && inBounds(x, twoY) && !board[twoY][x]) {
+            moves.push({ x, y: twoY, capture: false });
+          }
+        }
+        for (const dx of [-1, 1]) {
+          const cx = x + dx;
+          const cy = y + dir;
+          if (inBounds(cx, cy) && board[cy][cx] && board[cy][cx].color !== piece.color) {
+            moves.push({ x: cx, y: cy, capture: true });
+          }
+        }
+      }
+
+      if (piece.type === 'rook' || piece.type === 'queen') {
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => pushRay(dx,dy));
+      }
+      if (piece.type === 'bishop' || piece.type === 'queen') {
+        [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dx,dy]) => pushRay(dx,dy));
+      }
+      if (piece.type === 'knight') {
+        [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([dx,dy]) => {
+          const cx = x + dx, cy = y + dy;
+          if (!inBounds(cx, cy)) return;
+          const target = board[cy][cx];
+          if (!target || target.color !== piece.color) moves.push({ x: cx, y: cy, capture: !!target });
+        });
+      }
+      if (piece.type === 'king') {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const cx = x + dx, cy = y + dy;
+            if (!inBounds(cx, cy)) continue;
+            const target = board[cy][cx];
+            if (!target || target.color !== piece.color) moves.push({ x: cx, y: cy, capture: !!target });
+          }
+        }
+      }
+      return moves;
+    }
+
+    function computeVisibility(color) {
+      const visible = new Set();
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const piece = state.board[y][x];
+          if (!piece || piece.color !== color) continue;
+          visible.add(posKey(x, y));
+          legalMovesFor(state.board, x, y, piece).forEach(move => visible.add(posKey(move.x, move.y)));
+        }
+      }
+      return visible;
+    }
+
+    function squareLabel(x, y) {
+      return files[x] + (8 - y);
+    }
+
+    function actualCoords(displayX, displayY) {
+      if (state.turn === 'white') return { x: displayX, y: displayY };
+      return { x: 7 - displayX, y: 7 - displayY };
+    }
+
+    function selectSquare(x, y) {
+      if (state.winner) return;
+      const piece = state.board[y][x];
+      const visible = state.visible.has(posKey(x, y));
+
+      if (state.selected && state.legalMoves.some(m => m.x === x && m.y === y)) {
+        makeMove(state.selected.x, state.selected.y, x, y);
+        return;
+      }
+
+      if (!piece || piece.color !== state.turn || !visible) {
+        state.selected = null;
+        state.legalMoves = [];
+        setMessage('Select one of your visible pieces.');
+        render();
+        return;
+      }
+
+      state.selected = { x, y };
+      state.legalMoves = legalMovesFor(state.board, x, y, piece);
+      setMessage(`${piece.color[0].toUpperCase() + piece.color.slice(1)} ${piece.type} selected from ${squareLabel(x, y)}.`);
+      render();
+    }
+
+    function makeMove(fromX, fromY, toX, toY) {
+      const piece = state.board[fromY][fromX];
+      if (!piece) return;
+      const target = state.board[toY][toX];
+
+      if (target) {
+        state.captured[target.color].push(target);
+      }
+
+      state.board[toY][toX] = { ...piece, moved: true };
+      state.board[fromY][fromX] = null;
+
+      if (piece.type === 'pawn' && (toY === 0 || toY === 7)) {
+        state.board[toY][toX] = makePiece('queen', piece.color);
+        state.board[toY][toX].moved = true;
+      }
+
+      state.lastMove = { from: { x: fromX, y: fromY }, to: { x: toX, y: toY } };
+      state.selected = null;
+      state.legalMoves = [];
+
+      if (target && target.type === 'king') {
+        state.winner = piece.color;
+        setMessage(`${capitalize(piece.color)} captured the king on ${squareLabel(toX, toY)}.`);
+        render();
+        finishGame();
+        return;
+      }
+
+      state.turn = enemy(state.turn);
+      state.moveNumber += 1;
+      state.visible = computeVisibility(state.turn);
+      const seenEnemies = countVisibleEnemies();
+      const verb = target ? `captured ${target.type}` : `moved to ${squareLabel(toX, toY)}`;
+      setMessage(`${capitalize(piece.color)} ${piece.type} ${verb}. ${capitalize(state.turn)} now sees ${seenEnemies} enemy piece${seenEnemies === 1 ? '' : 's'}.`);
+      render();
+    }
+
+    function countVisibleEnemies() {
+      let count = 0;
+      for (const key of state.visible) {
+        const [x, y] = parseKey(key);
+        const piece = state.board[y][x];
+        if (piece && piece.color !== state.turn) count += 1;
+      }
+      return count;
+    }
+
+    function setMessage(text) {
+      state.message = text;
+      messageEl.textContent = text;
+    }
+
+    function capitalize(text) { return text[0].toUpperCase() + text.slice(1); }
+
+    function render() {
+      boardEl.innerHTML = '';
+      const visible = state.visible;
+
+      for (let displayY = 0; displayY < 8; displayY++) {
+        for (let displayX = 0; displayX < 8; displayX++) {
+          const { x, y } = actualCoords(displayX, displayY);
+          const piece = state.board[y][x];
+          const isVisible = visible.has(posKey(x, y));
+          const sq = document.createElement('button');
+          sq.className = 'square ' + (((x + y) % 2 === 0) ? 'light' : 'dark');
+          sq.type = 'button';
+          sq.dataset.label = squareLabel(x, y);
+          sq.setAttribute('role', 'gridcell');
+          sq.setAttribute('aria-label', `${squareLabel(x, y)} square`);
+
+          if (isVisible) sq.classList.add('visible');
+          else sq.classList.add('hidden');
+
+          if (state.selected && state.selected.x === x && state.selected.y === y) sq.classList.add('selected');
+          if (state.lastMove?.from.x === x && state.lastMove?.from.y === y) sq.classList.add('last-from');
+          if (state.lastMove?.to.x === x && state.lastMove?.to.y === y) sq.classList.add('last-to');
+
+          const move = state.legalMoves.find(m => m.x === x && m.y === y);
+          if (move) sq.classList.add(move.capture ? 'capture' : 'move');
+
+          if (piece && piece.color !== state.turn && isVisible) sq.classList.add('reveal');
+
+          if (piece) {
+            const span = document.createElement('span');
+            span.className = 'piece';
+            if (piece.color !== state.turn && !isVisible) span.classList.add('enemy-hidden');
+            span.textContent = PIECES[piece.color][piece.type];
+            span.setAttribute('aria-hidden', 'true');
+            sq.appendChild(span);
+          }
+
+          sq.addEventListener('click', () => selectSquare(x, y));
+          boardEl.appendChild(sq);
+        }
+      }
+
+      turnTextEl.textContent = `${capitalize(state.turn)} to move`;
+      turnDotEl.className = 'dot ' + state.turn;
+      visibleCountEl.textContent = state.visible.size;
+      enemySeenEl.textContent = countVisibleEnemies();
+      moveCountEl.textContent = `Move ${state.moveNumber}`;
+      capturedWhiteEl.textContent = state.captured.white.map(p => PIECES[p.color][p.type]).join(' ');
+      capturedBlackEl.textContent = state.captured.black.map(p => PIECES[p.color][p.type]).join(' ');
+      messageEl.textContent = state.message;
+    }
+
+    function resetGame() {
+      state.board = initialBoard();
+      state.turn = 'white';
+      state.selected = null;
+      state.legalMoves = [];
+      state.moveNumber = 1;
+      state.captured = { white: [], black: [] };
+      state.lastMove = null;
+      state.winner = null;
+      state.visible = computeVisibility('white');
+      setMessage('White starts. Hidden enemy pieces appear only when your side can currently see their squares.');
+      render();
+      endOverlay.classList.remove('show');
+    }
+
+    function finishGame() {
+      winnerBadge.innerHTML = `<span class="dot ${state.winner}"></span> ${capitalize(state.winner)} wins`;
+      endText.textContent = `${capitalize(state.winner)} captured the opposing king. In this hidden-information version, kings are taken directly instead of ending the game by checkmate.`;
+      endOverlay.classList.add('show');
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', resetGame);
+    document.getElementById('helpBtn').addEventListener('click', () => introOverlay.classList.add('show'));
+    document.getElementById('closeIntro').addEventListener('click', () => introOverlay.classList.remove('show'));
+    document.getElementById('startFresh').addEventListener('click', () => { introOverlay.classList.remove('show'); resetGame(); });
+    document.getElementById('playAgainBtn').addEventListener('click', resetGame);
+
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    resetGame();
+  </script>
+</body>
+</html>
